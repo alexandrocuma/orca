@@ -30,7 +30,11 @@ const PR: PRInfo = {
   headSha: 'abc'
 }
 
+const FIXED_CHECKED_AT_MS = 1_700_000_000_000
+let runtimeSequence = 0
+
 afterEach(() => {
+  runtimeSequence = 0
   vi.unstubAllGlobals()
   clearRuntimeCompatibilityCache(ENV_ID)
   useAppStore.getState().clearRuntimeEnvironmentStatus(ENV_ID)
@@ -45,6 +49,8 @@ afterEach(() => {
 })
 
 function recordRuntime(runtimeId: string) {
+  runtimeSequence += 1
+  const checkedAt = FIXED_CHECKED_AT_MS + runtimeSequence
   const status = {
     runtimeId,
     runtimeProtocolVersion: RUNTIME_PROTOCOL_VERSION,
@@ -56,12 +62,12 @@ function recordRuntime(runtimeId: string) {
   }
   useAppStore.getState().setRuntimeEnvironmentStatus(ENV_ID, {
     status,
-    checkedAt: Date.now(),
+    checkedAt,
     snapshot: {
       environmentId: ENV_ID,
       pairingRevision: 1,
-      sequence: Date.now(),
-      checkedAt: Date.now(),
+      sequence: runtimeSequence,
+      checkedAt,
       status,
       verification: 'verified',
       transport: 'ready'
